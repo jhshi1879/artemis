@@ -275,15 +275,21 @@ class AgentConfigBuilder:
         self,
         enabled: bool = True,
         force_synthesis: bool = False,
+        direct_response: bool = False,
     ) -> "AgentConfigBuilder":
         """Configure Outputter post-execution synthesis agent options.
 
         Args:
             enabled: Whether Outputter is mounted to synthesize final outputs
             force_synthesis: Force Outputter synthesis even if no structured output schema is specified
+            direct_response: Return direct answer instead of full markdown report
         """
         self._outputter = self._outputter.model_copy(
-            update={"enabled": enabled, "force_synthesis": force_synthesis}
+            update={
+                "enabled": enabled,
+                "force_synthesis": force_synthesis,
+                "direct_response": direct_response,
+            }
         )
         self._disable_outputter = not enabled
         return self

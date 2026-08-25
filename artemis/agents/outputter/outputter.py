@@ -123,11 +123,20 @@ async def outputter(
         " notes so it can be retrieved by other agents or the system."
     )
 
+    direct_response = output_config.direct_response
+    if not direct_response and ctx:
+        exec_setup = getattr(ctx, "execution_setup", None)
+        if exec_setup and getattr(exec_setup, "outputter", None):
+            direct_response = getattr(exec_setup.outputter, "direct_response", False)
+        elif getattr(ctx, "agent_config", None) and getattr(ctx.agent_config, "outputter", None):
+            direct_response = getattr(ctx.agent_config.outputter, "direct_response", False)
+
     render_kwargs = {
         "initial_goal": graph_output.initial_goal,
         "structured_output": output_config.structured_output,
         "output_description": output_config.output_description,
         "plan_and_history": plan_and_history,
+        "direct_response": bool(direct_response),
     }
 
     human_message = Template(
@@ -256,6 +265,21 @@ async def outputter(
     if raw_answer is None:
         raw_answer = "Error: Outputter failed to resolve the query within maximum turns."
         logger.error(raw_answer)
+
+    # Normalize list-based response content (e.g. from LangChain ChatGoogleGenerativeAI) to string
+    if isinstance(raw_answer, list):
+        text_parts = []
+        for part in raw_answer:
+            if isinstance(part, str):
+                text_parts.append(part)
+            elif isinstance(part, dict) and "text" in part:
+                text_parts.append(part["text"])
+            elif hasattr(part, "text"):
+                text_parts.append(getattr(part, "text"))
+        if text_parts:
+            raw_answer = "".join(text_parts).strip()
+        else:
+            raw_answer = str(raw_answer)
 
     # Final Formatting if structured output is requested
     if output_config.structured_output:

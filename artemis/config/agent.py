@@ -112,6 +112,10 @@ class OutputterConfig(BaseModel):
         default=False,
         description="Whether to force Outputter synthesis even when no structured schema is explicitly requested.",
     )
+    direct_response: bool = Field(
+        default=False,
+        description="Whether to return a direct answer to the user goal instead of a full markdown report.",
+    )
     model_config = {"extra": "allow"}
 
 

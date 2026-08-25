@@ -71,6 +71,13 @@ class OutputConfig(BaseModel):
             description="Whether to run Outputter synthesis even without explicit output_description or schema.",
         ),
     ] = False
+    direct_response: Annotated[
+        bool,
+        Field(
+            default=False,
+            description="Whether Outputter outputs only the direct answer instead of a synthesized report.",
+        ),
+    ] = False
 
     def __str__(self) -> str:
         s_builder = ""

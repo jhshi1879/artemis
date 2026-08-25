@@ -191,7 +191,8 @@
     // Reviews action history, notes, and verifies goal achievement to synthesize final output.
     "outputter": {
       "enabled": true, // Whether Outputter is mounted to synthesize final outputs
-      "force_synthesis": false // Force Outputter synthesis even without explicit output schema
+      "force_synthesis": false, // Force Outputter synthesis even without explicit output schema
+      "direct_response": false // Direct response instead of report
     },
     // 🧭 Global / Per-Agent Explorer Version Overrides
     "explorer": {
